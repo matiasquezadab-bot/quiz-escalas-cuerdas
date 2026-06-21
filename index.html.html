@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Evaluación Escalas y Cuerdas — Bomberos Chile</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f5f5f3;min-height:100vh;padding:2rem 1rem;color:#1a1a18}
+.wrap{max-width:660px;margin:0 auto}
+.hdr h1{font-size:20px;font-weight:500;margin-bottom:4px}
+.hdr p{font-size:14px;color:#666;margin-bottom:1.5rem}
+.card{background:#fff;border:1px solid #e0dfd8;border-radius:12px;padding:1.5rem;margin-bottom:1rem}
+.field-label{font-size:13px;color:#666;margin-bottom:6px;display:block}
+.req{color:#a32d2d}
+input[type=text]{width:100%;padding:9px 12px;border:1px solid #ccc;border-radius:8px;font-size:14px;color:#1a1a18;background:#fff;outline:none;font-family:inherit}
+input[type=text]:focus{border-color:#185FA5}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:1rem}
+.prog-bar{height:4px;background:#e0dfd8;border-radius:2px;margin-bottom:1.5rem;overflow:hidden}
+.prog-fill{height:100%;background:#185FA5;transition:width 0.3s;border-radius:2px}
+.q-card{background:#fff;border:1px solid #e0dfd8;border-radius:12px;padding:1.25rem;margin-bottom:1rem}
+.q-num{font-size:12px;color:#888;margin-bottom:6px;font-weight:500}
+.q-text{font-size:15px;line-height:1.5;margin-bottom:1rem;font-weight:500}
+.opt{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border:1px solid #e0dfd8;border-radius:8px;margin-bottom:8px;cursor:pointer;transition:all 0.15s;user-select:none}
+.opt:hover{background:#f5f5f3;border-color:#ccc}
+.opt.selected{border-color:#185FA5;background:#E6F1FB}
+.opt.correct{border-color:#0F6E56;background:#E1F5EE}
+.opt.wrong{border-color:#A32D2D;background:#FCEBEB}
+.opt.reveal{border-color:#0F6E56;background:#E1F5EE}
+.opt span.letter{font-weight:600;font-size:14px;color:#185FA5;flex-shrink:0;min-width:20px}
+.opt span.txt{font-size:14px;line-height:1.45}
+.nav{display:flex;gap:10px;margin-top:1.5rem;flex-wrap:wrap}
+.btn{padding:10px 22px;border:1px solid #ccc;border-radius:8px;background:#fff;color:#1a1a18;font-size:14px;cursor:pointer;font-family:inherit;transition:background 0.15s}
+.btn:hover{background:#f5f5f3}
+.btn.primary{background:#185FA5;color:#fff;border-color:#185FA5}
+.btn.primary:hover{background:#0C447C}
+.result-card{background:#fff;border:1px solid #e0dfd8;border-radius:12px;padding:2rem;text-align:center}
+.score-big{font-size:52px;font-weight:500;margin:0.5rem 0}
+.badge{display:inline-block;padding:6px 18px;border-radius:8px;font-size:13px;font-weight:500;margin-bottom:1rem}
+.badge.aprobado{background:#E1F5EE;color:#085041}
+.badge.reprobado{background:#FCEBEB;color:#791F1F}
+.stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin:1.5rem 0}
+.stat-box{background:#f5f5f3;border-radius:8px;padding:0.75rem;text-align:center}
+.stat-box .val{font-size:22px;font-weight:500}
+.stat-box .lbl{font-size:12px;color:#888;margin-top:2px}
+.send-status{font-size:13px;color:#888;margin-top:12px}
+.send-ok{font-size:13px;color:#085041;margin-top:12px}
+.send-err{font-size:13px;color:#791F1F;margin-top:12px}
+.review-section{margin-top:1.5rem;text-align:left}
+.review-item{border:1px solid #e0dfd8;border-radius:8px;padding:12px;margin-bottom:10px}
+.rq{font-size:13px;font-weight:500;margin-bottom:6px}
+.ra{font-size:13px;margin-bottom:2px}
+.ca{color:#085041}
+.wa{color:#791F1F}
+.expl{font-size:12px;color:#888;margin-top:4px;line-height:1.4}
+.err-msg{font-size:13px;color:#a32d2d;margin-top:8px;display:none}
+.logo{display:flex;align-items:center;gap:10px;margin-bottom:1.5rem}
+.logo-circle{width:44px;height:44px;background:#185FA5;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:20px;flex-shrink:0}
+.hidden{display:none!important}
+.q-counter{font-size:12px;color:#888;margin-top:1rem}
+.expl-box{margin-top:12px;padding:10px;background:#f5f5f3;border-radius:8px;font-size:13px;color:#555;line-height:1.4}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div id="start-view">
+  <div class="logo">
+    <div class="logo-circle">🚒</div>
+    <div>
+      <div style="font-size:15px;font-weight:600">Academia Nacional de Bomberos</div>
+      <div style="font-size:12px;color:#888">Guía de Entrenamiento N° 3</div>
+    </div>
+  </div>
+  <div class="hdr">
+    <h1>Evaluación: Uso de Escalas y Cuerdas</h1>
+    <p>Completa tus datos antes de comenzar. Tu resultado será registrado automáticamente.</p>
+  </div>
+  <div class="card">
+    <div class="field-row">
+      <div>
+        <label class="field-label">Nombre <span class="req">*</span></label>
+        <input type="text" id="inp-nombre" placeholder="Ej: Carlos">
+      </div>
+      <div>
+        <label class="field-label">Apellido <span class="req">*</span></label>
+        <input type="text" id="inp-apellido" placeholder="Ej: Pérez">
+      </div>
+    </div>
+    <div id="start-err" class="err-msg">Por favor ingresa tu nombre y apellido para continuar.</div>
+    <button class="btn primary" id="btn-start" style="width:100%;padding:12px;margin-top:0.75rem;font-size:15px">Comenzar evaluación →</button>
+  </div>
+  <p style="font-size:12px;color:#888">15 preguntas · Selección múltiple · Aprobación con 60%</p>
+</div>
+
+<div id="quiz-view" class="hidden">
+  <div class="hdr">
+    <h1>Evaluación: Uso de Escalas y Cuerdas</h1>
+    <p id="quiz-sub"></p>
+  </div>
+  <div class="prog-bar"><div class="prog-fill" id="prog" style="width:0%"></div></div>
+  <div id="q-container"></div>
+  <div class="nav">
+    <button class="btn" id="btn-prev" onclick="navigate(-1)">← Anterior</button>
+    <button class="btn primary" id="btn-next" onclick="navigate(1)">Siguiente →</button>
+    <button class="btn primary" id="btn-submit" onclick="submitQuiz()">Enviar prueba</button>
+  </div>
+  <p class="q-counter" id="q-counter"></p>
+</div>
+
+<div id="result-view" class="hidden"></div>
+</div>
+
+<script>
+var SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwZaT2wx7hSIUymUsxQVyND3dFxZuz1wHgyq_0FWxRDoeK1EDvrCIcyRz1bLIRV34hN6A/exec";
+
+var questions = [
+  {q:"¿Cuál es la capacidad de carga máxima de una escala simple ficha o contraficha según la guía?",opts:["200 kg","270 kg","340 kg","450 kg"],ans:2,expl:"Tanto la escala ficha como la contraficha tienen una capacidad de carga máxima de 340 kg."},
+  {q:"¿Cuál es la diferencia principal entre una escala ficha y una escala contraficha?",opts:["La ficha tiene ganchos retráctiles y la contraficha no","La contraficha es más angosta y calza por dentro de los batientes de la ficha","La ficha es de aluminio y la contraficha es de fibra de vidrio","La contraficha tiene mayor capacidad de carga que la ficha"],ans:1,expl:"La contraficha es más angosta que la ficha, lo que le permite calzar por dentro de los batientes de las escalas ficha para tenderlas sobre techos."},
+  {q:"¿A qué ángulo respecto de la pared de apoyo debe quedar posicionada una escala para lograr la mayor estabilidad y facilidad de subida?",opts:["45°","60°","75°","90°"],ans:2,expl:"La escala debe quedar a 75° respecto de la pared de apoyo, lo que permite mayor estabilidad, menor presión en la escala y un ángulo de subida óptimo donde el bombero permanece perpendicular al suelo."},
+  {q:"Según la guía, ¿a qué distancia mínima debe quedar una escala metálica del cableado eléctrico de mediana y baja tensión?",opts:["1 metro","3 metros","5 metros","10 metros"],ans:2,expl:"La escala debe quedar al menos a 5 metros de distancia del cableado eléctrico de mediana y baja tensión para evitar conductividad eléctrica y riesgo de electrocución."},
+  {q:"¿Cuál es la característica principal de la escala telescópica y cuál es su capacidad de carga máxima?",opts:["Hecha de fibra de carbono, extiende hasta 5 m, capacidad 200 kg","Hecha de aluminio con batientes extensibles, va de 0,70 m a 3,5 m, capacidad 136 kg","Hecha de madera reforzada, va de 1 m a 4 m, capacidad 250 kg","Hecha de aluminio, va de 1 m a 6 m, capacidad 340 kg"],ans:1,expl:"La escala telescópica es de aluminio con batientes que se extienden, va desde 0,70 m a 3,5 m, tiene 0,46 m de ancho y una capacidad máxima de 136 kg. Es ideal para espacios reducidos y confinados."},
+  {q:"Al transitar por escalas utilizadas como plataformas temporales sobre un techo, ¿cuántos puntos de apoyo mínimos se deben mantener?",opts:["Un punto de apoyo","Dos puntos de apoyo","Tres puntos de apoyo","Cuatro puntos de apoyo"],ans:2,expl:"Se deben mantener tres puntos de apoyo durante el tránsito, es decir, al menos dos manos y un pie, o dos pies y una mano."},
+  {q:"¿En qué situación se pueden utilizar escalas de techo SIN ganchos según la guía?",opts:["Cuando la cubierta tiene una inclinación menor a 10°","Cuando la cubierta tiene una inclinación menor a 25°","Cuando el bombero lleva arnés de seguridad","Cuando la escala es asegurada con cuerda a la cumbrera"],ans:0,expl:"Se pueden utilizar escalas sin ganchos si la cubierta tiene una inclinación menor a 10°. Para cubiertas con mayor inclinación se deben utilizar siempre escalas con ganchos."},
+  {q:"¿Qué es el 'pandeo' según la guía de entrenamiento?",opts:["El proceso de extender una escala corredera mediante poleas","La deformación de un material al ser sometido a compresión que puede llevar a derrumbe","El sistema de trinquetes que asegura la escala corredera en su posición extendida","El movimiento de balanceo y rebote de la escala durante el tránsito"],ans:1,expl:"El pandeo es un fenómeno que obedece a la inestabilidad de ciertos materiales al ser sometidos a compresión, pudiendo generar daños y deformaciones que lleven a la estructura a derrumbarse."},
+  {q:"¿Cuántas escalas como mínimo debe haber en toda intervención según la guía?",opts:["Una escala que sirva tanto de acceso como de salida","Dos escalas: una de acceso y otra de salida","Tres escalas: acceso, salida y una de reserva","Depende del número de bomberos en la operación"],ans:1,expl:"En toda intervención debe haber como mínimo dos escalas: una de acceso y otra de salida. La escala usada para armada de agua no se considera como escala de tránsito."},
+  {q:"¿Cuánto debe sobrepasar la escala a la estructura donde se posicionará al momento de seleccionarla?",opts:["Al menos 0,5 metros","Al menos 1 metro","Al menos 2 metros","Al menos 3 metros"],ans:1,expl:"Al seleccionar una escala, esta debe sobrepasar al menos 1 metro a la estructura donde se posicionará."},
+  {q:"Al realizar un rescate de víctimas con escala, ¿cómo debe posicionarse la punta superior de la escala respecto de la salida?",opts:["La punta superior debe quedar 1 metro por encima de la salida","La punta debe quedar a 75° respecto del borde de la ventana","Las puntas deben quedar al borde de la salida para facilitar la salida de la víctima y evitar atrapamientos","La punta superior debe quedar apoyada en el muro interior para dar mayor estabilidad"],ans:2,expl:"Para rescate de víctimas la escala se coloca con las puntas al borde de la salida (borde inferior de ventana, baranda de balcón, etc.), facilitando la salida de la víctima y evitando atrapamientos con la punta superior."},
+  {q:"¿Cómo se asegura correctamente la cuerda de izamiento en una escala corredera según la guía?",opts:["Dándole una sola vuelta alrededor del palillo superior y haciendo un nudo simple","Dándole entre dos a tres vueltas alrededor de dos palillos y luego un nudo ballestrinque en el palillo inferior más un nudo de seguridad","Pasándola por la polea y asegurándola con un nudo de ocho en el trinquete","Enrollándola en el cuerpo base y fijándola con una presilla de mariposa"],ans:1,expl:"Se asegura la cuerda dándole entre dos a tres vueltas alrededor de dos palillos, luego se amarra con un nudo ballestrinque en el palillo inferior y se termina con un nudo de seguridad."},
+  {q:"Al transitar por una escala posicionada a 75°, ¿cómo deben desplazarse las manos según la guía?",opts:["Tomando los palillos uno por uno de forma simultánea con ambas manos","Deslizando las manos de forma intercalada sobre los batientes sin perder el contacto","Sujetando firmemente un solo batiente con ambas manos durante toda la progresión","Alternando entre tomar palillos y batientes según la comodidad del bombero"],ans:1,expl:"La progresión por la escala a 75° debe realizarse deslizando las manos de forma intercalada sobre los batientes sin perder el contacto, mientras los pies avanzan palillo por palillo con movimientos cruzados tipo gateo."},
+  {q:"Para el rescate de una víctima de gran tamaño, peso o complejidad, ¿qué configuración de escalas se debe usar?",opts:["Una sola escala reforzada con cuerda guía lateral","Dos escalas de igual medida en forma paralela dejando espacio suficiente para las manos","Tres escalas: dos laterales y una central para apoyar a la víctima","Una escala con dos bomberos: uno arriba sosteniendo y otro abajo guiando"],ans:1,expl:"Para víctimas de gran tamaño, peso o complejidad se deben posicionar dos escalas de igual medida en forma paralela, dejando el espacio suficiente para las manos."},
+  {q:"¿Por qué se recomienda asegurar la escala a un objeto fijo mediante amarras según la guía?",opts:["Para cumplir con la normativa NFPA obligatoria en toda intervención","Para dar mayor estabilidad a la escala, liberar al personal del pie y designarlo a otra labor","Para evitar que la escala sea arrastrada por la manguera de agua durante la extinción","Para compensar el ángulo incorrecto cuando no se puede lograr los 75° exactos"],ans:1,expl:"Asegurar la escala a un objeto fijo da mayor estabilidad, lo que permite liberar del pie al personal que realizaba dicha función y designarlo a otra labor durante la emergencia."}
+];
+
+var current = 0;
+var answers = [];
+var submitted = false;
+var nombre = '';
+var apellido = '';
+
+for (var i = 0; i < questions.length; i++) { answers.push(null); }
+
+document.getElementById('btn-start').addEventListener('click', function() {
+  nombre = document.getElementById('inp-nombre').value.trim();
+  apellido = document.getElementById('inp-apellido').value.trim();
+  if (!nombre || !apellido) {
+    document.getElementById('start-err').style.display = 'block';
+    return;
+  }
+  document.getElementById('start-err').style.display = 'none';
+  document.getElementById('start-view').classList.add('hidden');
+  document.getElementById('quiz-view').classList.remove('hidden');
+  document.getElementById('quiz-sub').textContent = nombre + ' ' + apellido + ' — Academia Nacional de Bomberos';
+  renderQ(0);
+});
+
+function renderQ(idx) {
+  var q = questions[idx];
+  document.getElementById('prog').style.width = Math.round(((idx + 1) / questions.length) * 100) + '%';
+  document.getElementById('q-counter').textContent = 'Pregunta ' + (idx + 1) + ' de ' + questions.length;
+  var letters = ['A','B','C','D'];
+  var html = '<div class="q-card">';
+  html += '<div class="q-num">Pregunta ' + (idx + 1) + ' de ' + questions.length + '</div>';
+  html += '<div class="q-text">' + q.q + '</div>';
+  for (var i = 0; i < q.opts.length; i++) {
+    var cls = 'opt';
+    if (submitted) {
+      if (i === q.ans) cls += ' reveal';
+      else if (answers[idx] === i) cls += ' wrong';
+    } else if (answers[idx] === i) {
+      cls += ' selected';
+    }
+    html += '<div class="' + cls + '" data-idx="' + idx + '" data-opt="' + i + '">';
+    html += '<span class="letter">' + letters[i] + '.</span>';
+    html += '<span class="txt">' + q.opts[i] + '</span>';
+    html += '</div>';
+  }
+  if (submitted && q.expl) {
+    html += '<div class="expl-box"><strong>Explicación:</strong> ' + q.expl + '</div>';
+  }
+  html += '</div>';
+  document.getElementById('q-container').innerHTML = html;
+
+  if (!submitted) {
+    var opts = document.querySelectorAll('.opt');
+    for (var j = 0; j < opts.length; j++) {
+      opts[j].addEventListener('click', function() {
+        var qIdx = parseInt(this.getAttribute('data-idx'));
+        var oIdx = parseInt(this.getAttribute('data-opt'));
+        answers[qIdx] = oIdx;
+        renderQ(qIdx);
+      });
+    }
+  }
+
+  var prev = document.getElementById('btn-prev');
+  var next = document.getElementById('btn-next');
+  var sub = document.getElementById('btn-submit');
+
+  if (idx === 0) prev.classList.add('hidden'); else prev.classList.remove('hidden');
+
+  if (submitted) {
+    sub.classList.add('hidden');
+    if (idx >= questions.length - 1) next.classList.add('hidden'); else next.classList.remove('hidden');
+  } else {
+    var isLast = idx === questions.length - 1;
+    if (isLast) { next.classList.add('hidden'); sub.classList.remove('hidden'); }
+    else { next.classList.remove('hidden'); sub.classList.add('hidden'); }
+  }
+}
+
+function navigate(dir) {
+  current = current + dir;
+  if (current < 0) current = 0;
+  if (current >= questions.length) current = questions.length - 1;
+  renderQ(current);
+}
+
+function submitQuiz() {
+  var unanswered = 0;
+  for (var i = 0; i < answers.length; i++) { if (answers[i] === null) unanswered++; }
+  if (unanswered > 0) {
+    alert('Tienes ' + unanswered + ' pregunta(s) sin responder. Responde todas antes de enviar.');
+    return;
+  }
+  submitted = true;
+  var correct = 0;
+  for (var i = 0; i < answers.length; i++) { if (answers[i] === questions[i].ans) correct++; }
+  var pct = Math.round((correct / questions.length) * 100);
+  var aprobado = pct >= 60;
+  showResult(correct, pct, aprobado);
+  sendToSheets(correct, pct, aprobado);
+}
+
+function sendToSheets(correct, pct, aprobado) {
+  var now = new Date();
+  var ts = now.toLocaleDateString('es-CL') + ' ' + now.toLocaleTimeString('es-CL');
+  var payload = JSON.stringify({
+    timestamp: ts,
+    nombre: nombre,
+    apellido: apellido,
+    puntaje: pct + '%',
+    correctas: correct,
+    incorrectas: questions.length - correct,
+    estado: aprobado ? 'APROBADO' : 'REPROBADO'
+  });
+  fetch(SCRIPT_URL, {
+    method: 'POST',
+    mode: 'no-cors',
+    headers: {'Content-Type': 'application/json'},
+    body: payload
+  }).then(function() {
+    var el = document.getElementById('send-status');
+    if (el) { el.className = 'send-ok'; el.textContent = '✓ Resultado registrado correctamente en Google Sheets.'; }
+  }).catch(function() {
+    var el = document.getElementById('send-status');
+    if (el) { el.className = 'send-err'; el.textContent = '✗ Error al enviar. Revisa la conexión.'; }
+  });
+}
+
+function showResult(correct, pct, aprobado) {
+  document.getElementById('quiz-view').classList.add('hidden');
+  var wrong = questions.length - correct;
+  var html = '<div class="result-card">';
+  html += '<p style="font-size:13px;color:#888;margin-bottom:4px">Resultado de ' + nombre + ' ' + apellido + '</p>';
+  html += '<div class="score-big">' + pct + '%</div>';
+  html += '<div class="badge ' + (aprobado ? 'aprobado' : 'reprobado') + '">' + (aprobado ? '✓ Aprobado' : '✗ Reprobado') + '</div>';
+  html += '<p style="font-size:14px;color:#888">Nota mínima de aprobación: 60%</p>';
+  html += '<div class="stats">';
+  html += '<div class="stat-box"><div class="val">' + correct + '</div><div class="lbl">Correctas</div></div>';
+  html += '<div class="stat-box"><div class="val">' + wrong + '</div><div class="lbl">Incorrectas</div></div>';
+  html += '<div class="stat-box"><div class="val">' + questions.length + '</div><div class="lbl">Total</div></div>';
+  html += '</div>';
+  html += '<p id="send-status" class="send-status">⏳ Enviando resultado a Google Sheets...</p>';
+  html += '<div style="margin-top:1rem"><button class="btn" onclick="reviewAnswers()">Ver respuestas detalladas</button></div>';
+  html += '</div>';
+  html += '<div id="review-detail" class="hidden review-section"></div>';
+  document.getElementById('result-view').innerHTML = html;
+  document.getElementById('result-view').classList.remove('hidden');
+}
+
+function reviewAnswers() {
+  var div = document.getElementById('review-detail');
+  if (!div.classList.contains('hidden')) { div.classList.add('hidden'); return; }
+  var letters = ['A','B','C','D'];
+  var html = '<h2 style="font-size:16px;font-weight:500;margin:1.5rem 0 1rem">Revisión de respuestas</h2>';
+  for (var i = 0; i < questions.length; i++) {
+    var q = questions[i];
+    var u = answers[i];
+    var ok = u === q.ans;
+    html += '<div class="review-item">';
+    html += '<div class="rq">' + (i+1) + '. ' + q.q + '</div>';
+    if (!ok) html += '<div class="ra wa">✗ Tu respuesta: ' + letters[u] + '. ' + q.opts[u] + '</div>';
+    html += '<div class="ra ca">✓ Correcta: ' + letters[q.ans] + '. ' + q.opts[q.ans] + '</div>';
+    html += '<div class="expl">' + q.expl + '</div>';
+    html += '</div>';
+  }
+  div.innerHTML = html;
+  div.classList.remove('hidden');
+}
+</script>
+</body>
+</html>
